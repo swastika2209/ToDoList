@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To-Do List</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #fff0f3;
+            display: flex;
+            justify-content: center;
+            padding: 60px 15px;
+        }
+
+        .container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px #e9b8c2;
+        }
+
+        h2 {
+            text-align: center;
+            color: #a52a45;
+            margin-bottom: 25px;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #f0bdc9;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #b83250;
+        }
+
+        button {
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-button {
+            background: #b83250;
+            color: white;
+        }
+
+        ul {
+            padding: 0;
+            margin-top: 25px;
+        }
+
+        li {
+            list-style: none;
+            background: #fff0f3;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            color: #782b40;
+        }
+
+        .task-text {
+            overflow-wrap: anywhere;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: #c49aa4;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .complete-button {
+            background: #f4c5d0;
+            color: #8e2943;
+        }
+
+        .delete-button {
+            background: #b83250;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>My To-Do List 🎀</h2>
+
+        <div class="input-box">
+            <input type="text" id="taskInput"
+                   placeholder="Enter a task...">
+
+            <button class="add-button" onclick="addTask()">
+                Add
+            </button>
+        </div>
+
+        <ul id="taskList"></ul>
+
+    </div>
+
+    <script>
+
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function displayTasks() {
+
+            let list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+
+                let li = document.createElement("li");
+
+                let span = document.createElement("span");
+                span.className = "task-text";
+
+                if (task.completed) {
+                    span.classList.add("completed");
+                }
+
+                span.textContent = task.text;
+
+                let actions = document.createElement("div");
+                actions.className = "actions";
+
+                let completeBtn = document.createElement("button");
+                completeBtn.className = "complete-button";
+                completeBtn.textContent = task.completed ? "Undo" : "Complete";
+                completeBtn.onclick = () => completeTask(index);
+
+                let deleteBtn = document.createElement("button");
+                deleteBtn.className = "delete-button";
+                deleteBtn.textContent = "Delete";
+                deleteBtn.onclick = () => deleteTask(index);
+                actions.append(completeBtn, deleteBtn);
+                li.append(span, actions);
+                list.appendChild(li);
+            });
+        }
+
+        function addTask() {
+
+            let input = document.getElementById("taskInput");
+            let text = input.value.trim();
+
+
+
+            if (text === "") {
+                alert("Please enter a task!");
+                return;
+            }
+
+
+
+            tasks.push({
+                text: text,
+                completed: false
+            });
+
+
+
+            saveTasks();
+
+            input.value = "";
+            displayTasks();
+        }
+
+        function completeTask(index) {
+
+            tasks[index].completed = !tasks[index].completed;
+
+            saveTasks();
+            displayTasks();
+        }
+
+        function deleteTask(index) {
+
+            tasks.splice(index, 1);
+
+            saveTasks();
+            displayTasks();
+        }
+
+
+
+
+        document.getElementById("taskInput").addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                addTask();
+            }
+        });
+
+       
+        
+        displayTasks();
+
+    </script>
+
+</body>
+</html>
